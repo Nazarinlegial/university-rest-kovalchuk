@@ -38,3 +38,11 @@ INSERT INTO enrollments (id, student_id, course_id, semester, enrollment_year, p
     (9, 4, 2, 1, 2022, TRUE,  'A'),
     (10,4, 4, 2, 2022, TRUE,  'B')
 ON CONFLICT (id) DO NOTHING;
+
+-- Відновити лічильники auto-increment після вставок з явними id
+-- (інакше нові записи отримували б id=1 і конфліктували з demo-даними)
+SELECT setval(pg_get_serial_sequence('students','id'),    GREATEST((SELECT MAX(id) FROM students),1));
+SELECT setval(pg_get_serial_sequence('teachers','id'),    GREATEST((SELECT MAX(id) FROM teachers),1));
+SELECT setval(pg_get_serial_sequence('courses','id'),     GREATEST((SELECT MAX(id) FROM courses),1));
+SELECT setval(pg_get_serial_sequence('enrollments','id'), GREATEST((SELECT MAX(id) FROM enrollments),1));
+
