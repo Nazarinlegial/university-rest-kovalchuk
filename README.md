@@ -30,23 +30,30 @@ controller  →  service  →  repository  →  PostgreSQL
    ```sql
    CREATE DATABASE university;
    ```
-2. **Встанови змінні оточення** (підстав свого user/password; `application.yml` читає їх із дефолтами `postgres/postgres`):
+2. **Встанови змінні оточення** для підключення до PostgreSQL. Приклад усіх потрібних змінних — у файлі [`.env.example`](.env.example):
    ```bash
    export DB_URL="jdbc:postgresql://localhost:5432/university"
    export DB_USERNAME=postgres
    export DB_PASSWORD=postgres
    ```
+   (або скопіюй `.env.example` у `.env`, підстав свої значення і завантаж: `set -a; source .env; set +a`)
 3. **Запусти застосунок**:
    ```bash
    ./gradlew bootRun
    ```
 
-Hibernate автоматично створить таблиці (`ddl-auto=update`), а `data.sql` наповнить їх demo-даними для тестування: **3 викладачі, 5 студентів, 5 курсів, 10 зарахувань** (з оцінками й оплатами).
-
 - Сервер: <http://localhost:8080>
 - Swagger UI: <http://localhost:8080/swagger-ui.html>
 
-> Секретів у коді немає — `application.yml` використовує плейсхолдери `${DB_URL}` / `${DB_USERNAME}` / `${DB_PASSWORD}`.
+## Стартові (demo) дані
+
+⚠️ **Важливо:** при кожному старті застосунок **автоматично**:
+- створює таблиці (Hibernate, `ddl-auto=update`),
+- наповнює БД demo-даними з [`src/main/resources/data.sql`](src/main/resources/data.sql) — ідемпотентно (`ON CONFLICT DO NOTHING`), тож повторні запуски безпечні.
+
+У базі з'являються для тестування **3 викладачі, 5 студентів, 5 курсів, 10 зарахувань** (з оцінками й оплатами). Тобто після `./gradlew bootRun` одразу можна тикати ендпоінти у Swagger **без ручного створення даних** — лічильники auto-increment вже синхронізовані, нові записи не конфліктують із demo-даними.
+
+> Секретів у коді немає — `application.yml` використовує плейсхолдери `${DB_URL}` / `${DB_USERNAME}` / `${DB_PASSWORD}`, а `.env` додано до `.gitignore`.
 
 ## Ендпоінти
 

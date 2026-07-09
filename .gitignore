@@ -11,6 +11,7 @@ build/
 # Локальні налаштування з секретами
 application-local.yml
 *.local.yml
+.env
 
 # Логи
 *.log
