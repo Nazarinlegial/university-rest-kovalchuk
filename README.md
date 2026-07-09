@@ -26,16 +26,27 @@ controller  →  service  →  repository  →  PostgreSQL
 
 ## Запуск
 
-Потрібна PostgreSQL. Параметри підключення задаються змінними оточення (з дефолтами у `application.yml`):
+1. **Створи базу** у PostgreSQL (один раз):
+   ```sql
+   CREATE DATABASE university;
+   ```
+2. **Встанови змінні оточення** (підстав свого user/password; `application.yml` читає їх із дефолтами `postgres/postgres`):
+   ```bash
+   export DB_URL="jdbc:postgresql://localhost:5432/university"
+   export DB_USERNAME=postgres
+   export DB_PASSWORD=postgres
+   ```
+3. **Запусти застосунок**:
+   ```bash
+   ./gradlew bootRun
+   ```
 
-```bash
-export DB_URL="jdbc:postgresql://localhost:5432/university"
-export DB_USERNAME=postgres
-export DB_PASSWORD=postgres
-./gradlew bootRun
-```
+Hibernate автоматично створить таблиці (`ddl-auto=update`), а `data.sql` наповнить їх demo-даними для тестування: **3 викладачі, 5 студентів, 5 курсів, 10 зарахувань** (з оцінками й оплатами).
 
-Сервер: <http://localhost:8080> · Swagger: <http://localhost:8080/swagger-ui.html>
+- Сервер: <http://localhost:8080>
+- Swagger UI: <http://localhost:8080/swagger-ui.html>
+
+> Секретів у коді немає — `application.yml` використовує плейсхолдери `${DB_URL}` / `${DB_USERNAME}` / `${DB_PASSWORD}`.
 
 ## Ендпоінти
 
