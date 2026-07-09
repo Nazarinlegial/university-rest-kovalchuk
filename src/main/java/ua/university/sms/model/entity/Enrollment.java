@@ -18,7 +18,7 @@ import java.util.Objects;
 
 @Entity
 @Table(name = "enrollments", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"student_id", "course_id", "semester", "year"})
+        @UniqueConstraint(columnNames = {"student_id", "course_id", "semester", "enrollment_year"})
 })
 public class Enrollment {
 
@@ -29,7 +29,7 @@ public class Enrollment {
     @Column(nullable = false)
     private Integer semester;
 
-    @Column(nullable = false)
+    @Column(name = "enrollment_year", nullable = false)
     private Integer year;
 
     @Column(nullable = false)
