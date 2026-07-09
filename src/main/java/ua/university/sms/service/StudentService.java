@@ -7,7 +7,9 @@ import ua.university.sms.model.dto.DtoMapper;
 import ua.university.sms.model.dto.StudentDtos.StudentRequest;
 import ua.university.sms.model.dto.StudentDtos.StudentResponse;
 import ua.university.sms.model.entity.Student;
+import ua.university.sms.model.enums.StudentStatus;
 import ua.university.sms.repository.StudentRepository;
+import ua.university.sms.util.GpaCalculator;
 
 import java.util.List;
 
@@ -24,6 +26,46 @@ public class StudentService {
     @Transactional(readOnly = true)
     public List<StudentResponse> findAll() {
         return DtoMapper.toStudentResponse(repository.findAll());
+    }
+
+    /** Фільтрація за статусом і/або роком навчання (обидва параметри опціональні). */
+    @Transactional(readOnly = true)
+    public List<StudentResponse> findByFilters(StudentStatus status, Integer year) {
+        List<Student> students;
+        if (status != null && year != null) {
+            students = repository.findByStatusAndEnrollmentYear(status, year);
+        } else if (status != null) {
+            students = repository.findByStatus(status);
+        } else if (year != null) {
+            students = repository.findByEnrollmentYear(year);
+        } else {
+            students = repository.findAll();
+        }
+        return DtoMapper.toStudentResponse(students);
+    }
+
+    /** Пошук студента за частиною імені / прізвища / email. */
+    @Transactional(readOnly = true)
+    public List<StudentResponse> search(String query) {
+        return DtoMapper.toStudentResponse(repository.search(query));
+    }
+
+    /** Студенти, які мають хоча б один неоплачений курс. */
+    @Transactional(readOnly = true)
+    public List<StudentResponse> findUnpaid() {
+        return DtoMapper.toStudentResponse(repository.findStudentsWithUnpaidCourses());
+    }
+
+    /** Топ-N студентів за найвищим GPA. */
+    @Transactional(readOnly = true)
+    public List<StudentResponse> findTopByGpa(int limit) {
+        return repository.findAll().stream()
+                .sorted((a, b) -> Double.compare(
+                        GpaCalculator.weighted(b.getEnrollments()),
+                        GpaCalculator.weighted(a.getEnrollments())))
+                .limit(limit)
+                .map(DtoMapper::toResponse)
+                .toList();
     }
 
     @Transactional(readOnly = true)

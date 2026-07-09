@@ -16,6 +16,8 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     List<Student> findByEnrollmentYear(Integer year);
 
+    List<Student> findByStatusAndEnrollmentYear(StudentStatus status, Integer year);
+
     /** Пошук за частиною імені / прізвища / email (case-insensitive). */
     @Query("SELECT s FROM Student s " +
             "WHERE LOWER(s.firstName) LIKE LOWER(CONCAT('%', :q, '%')) " +

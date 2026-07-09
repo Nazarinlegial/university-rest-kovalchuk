@@ -30,6 +30,22 @@ public class CourseService {
         return DtoMapper.toCourseResponse(repository.findAll());
     }
 
+    /** Фільтр курсів за викладачем і/або кількістю кредитів. */
+    @Transactional(readOnly = true)
+    public List<CourseResponse> findByFilters(Long teacherId, Integer credits) {
+        List<Course> courses;
+        if (teacherId != null && credits != null) {
+            courses = repository.findByTeacherIdAndCredits(teacherId, credits);
+        } else if (teacherId != null) {
+            courses = repository.findByTeacherId(teacherId);
+        } else if (credits != null) {
+            courses = repository.findByCredits(credits);
+        } else {
+            courses = repository.findAll();
+        }
+        return DtoMapper.toCourseResponse(courses);
+    }
+
     @Transactional(readOnly = true)
     public CourseResponse getById(Long id) {
         return DtoMapper.toResponse(requireCourse(id));

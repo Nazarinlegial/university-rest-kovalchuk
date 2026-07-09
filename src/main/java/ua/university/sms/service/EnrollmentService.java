@@ -14,6 +14,7 @@ import ua.university.sms.model.entity.Enrollment;
 import ua.university.sms.model.entity.Student;
 import ua.university.sms.model.enums.Grade;
 import ua.university.sms.repository.EnrollmentRepository;
+import ua.university.sms.util.GpaCalculator;
 
 import java.util.List;
 
@@ -78,31 +79,26 @@ public class EnrollmentService {
                 DtoMapper.fullName(student),
                 student.getEmail(),
                 items,
-                calculateGpa(enrollments)
+                GpaCalculator.weighted(enrollments)
         );
     }
 
     @Transactional(readOnly = true)
     public GpaResponse getGpa(Long studentId) {
         List<Enrollment> enrollments = repository.findByStudentId(studentId);
-        return new GpaResponse(calculateGpa(enrollments));
+        return new GpaResponse(GpaCalculator.weighted(enrollments));
     }
 
-    /** Зважене по кредитах GPA лише для зарахувань з виставленою оцінкою. */
-    private double calculateGpa(List<Enrollment> enrollments) {
-        double totalPoints = 0.0;
-        int totalCredits = 0;
-        for (Enrollment e : enrollments) {
-            if (e.getGrade() != null) {
-                int credits = e.getCourse().getCredits();
-                totalPoints += e.getGrade().getGradePoint() * credits;
-                totalCredits += credits;
-            }
+    /** Середній GPA по конкретному курсу (з можливою фільтрацією за роком і семестром). */
+    @Transactional(readOnly = true)
+    public GpaResponse getCourseGpa(Long courseId, Integer year, Integer semester) {
+        List<Enrollment> enrollments;
+        if (year != null && semester != null) {
+            enrollments = repository.findByCourseIdAndYearAndSemester(courseId, year, semester);
+        } else {
+            enrollments = repository.findByCourseId(courseId);
         }
-        if (totalCredits == 0) {
-            return 0.0;
-        }
-        return Math.round((totalPoints / totalCredits) * 100.0) / 100.0;
+        return new GpaResponse(GpaCalculator.weighted(enrollments));
     }
 
     private Enrollment requireEnrollment(Long id) {
