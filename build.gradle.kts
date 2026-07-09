@@ -37,3 +37,8 @@ tasks.withType<Test> {
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
 }
+
+// Managed PostgreSQL відхиляє JVM-часовий пояс "Europe/Kiev" — фіксуємо UTC
+tasks.withType<JavaExec> {
+    systemProperty("user.timezone", "UTC")
+}
